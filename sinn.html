@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سين جيم ريسبكت - النسخة المحدثة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #a29bfe; --primary-hover: #6c5ce7;
+            --bg-purple: linear-gradient(135deg, #130f40 0%, #6c5ce7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1); --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --correct: #00b894; --wrong: #ff7675;
+            --team1-color: #0984e3; --team2-color: #e84393;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg-purple); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background-attachment: fixed; }
+        
+        /* تصميم اللوجو مع النص - تم تصغيره */
+        .logo-wrapper { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 1000; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 5px 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo-wrapper img { width: 35px; height: 35px; object-fit: contain; }
+        .logo-wrapper span { font-weight: 900; font-size: 0.9rem; letter-spacing: 0.5px; }
+
+        .game-container { background: var(--glass-bg); backdrop-filter: blur(16px); border: var(--glass-border); box-shadow: var(--glass-shadow); width: 100%; max-width: 850px; border-radius: 24px; overflow: hidden; position: relative; }
+        .progress-container { width: 100%; height: 8px; background: rgba(255,255,255,0.1); display: none; }
+        #progressBar { height: 100%; background: var(--primary); width: 0%; transition: 0.4s ease; box-shadow: 0 0 10px var(--primary); }
+        .header { background: rgba(0, 0, 0, 0.4); padding: 20px; display: none; grid-template-columns: 1fr 1fr; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .score-card { padding: 15px; border-radius: 15px; text-align: center; }
+        .score-val { font-size: 2.2rem; font-weight: 900; display: block; }
+        .team-label { font-size: 1rem; opacity: 0.9; font-weight: bold; }
+        .screen { display: none; padding: 40px 30px; text-align: center; }
+        .screen.active { display: block; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        input { width: 100%; padding: 15px; margin: 10px 0 20px 0; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 12px; text-align: center; font-size: 1.1rem; outline: none; }
+        .btn { background: var(--primary-hover); color: white; border: none; padding: 18px 35px; border-radius: 14px; font-weight: 900; cursor: pointer; font-size: 1.2rem; transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+        .btn:hover { transform: translateY(-3px); filter: brightness(1.2); box-shadow: 0 0 20px var(--primary); }
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px; }
+        .cat-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); padding: 35px 15px; border-radius: 18px; cursor: pointer; transition: 0.3s; }
+        .cat-item:hover { background: var(--primary); transform: translateY(-5px); box-shadow: 0 0 25px var(--primary); }
+        .cat-item.done { opacity: 0.4; pointer-events: none; background: #000; text-decoration: line-through; }
+        .q-text { font-size: 1.7rem; font-weight: 700; margin: 30px 0; line-height: 1.4; }
+        .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); color: white; padding: 22px; border-radius: 12px; cursor: pointer; font-size: 1.1rem; transition: 0.2s; text-align: center; font-weight: bold; }
+        .opt-btn.correct-visual { background: var(--correct) !important; border-color: #fff; box-shadow: 0 0 20px var(--correct); }
+        .opt-btn.wrong-visual { background: var(--wrong) !important; box-shadow: 0 0 20px var(--wrong); }
+        .judge-area { margin-top: 30px; padding: 25px; background: rgba(0,0,0,0.5); border-radius: 20px; display: none; border: 1px solid rgba(255,255,255,0.1); }
+        .judge-btns { display: flex; gap: 15px; margin-top: 15px; }
+        .j-btn { flex: 1; padding: 18px; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
+        .rules-list, .credits-list { text-align: right; margin: 20px 0; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 15px; }
+        .rules-list li { margin-bottom: 10px; font-size: 1.1rem; list-style: circle; margin-right: 20px; }
+        .credit-card { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; text-align: center; }
+        .credit-card h4 { color: var(--primary); margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="logo-wrapper">
+        <span>سين جيم ريسبكت</span>
+        <img src="19962.png" alt="Logo">
+    </div>
+
+    <div class="game-container">
+        <div id="pBarCont" class="progress-container"><div id="progressBar"></div></div>
+        <div id="gameHeader" class="header">
+            <div class="score-card" style="border-bottom: 4px solid var(--team1-color);"><span class="team-label" id="t1NameDisp"></span><span class="score-val" id="t1Score">0</span></div>
+            <div class="score-card" style="border-bottom: 4px solid var(--team2-color);"><span class="team-label" id="t2NameDisp"></span><span class="score-val" id="t2Score">0</span></div>
+        </div>
+        <div id="screen-start" class="screen active">
+            <h1>سين جيم ريسبكت</h1>
+            <div style="text-align: right; max-width: 450px; margin: 0 auto;">
+                <label>اسم الفريق الأول:</label><input type="text" id="t1Input">
+                <label>اسم الفريق الثاني:</label><input type="text" id="t2Input">
+            </div>
+            <button class="btn" onclick="showRules()"> بدء </button>
+        </div>
+        <div id="screen-rules" class="screen">
+            <h2 style="color: var(--primary);">📜 قوانين اللعبة</h2>
+            <div class="rules-list">
+                <p>سين جيم ريسبكت هي لعبة اسئلة خاصة بسيرفر ريسبكت تنلعب من شخصين من يجاوب اول ياخذ النقاط.</p>
+                <ul>
+                    <li>يمنع استخدام وسائل المساعدة او الغش (يوتيوب او تيك توك او تويتر).</li>
+                    <li>سين جيم ريسبكت هي لعبة لاسترجاع احداث السيرفر والمتعة</li>
+                    <li>يفضل وجود طرف ثالث محايد (حكم) ليضمن حقوق الطرفين</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="startGame()">موافق، ابدأ اللعب</button>
+        </div>
+        <div id="screen-cats" class="screen"><h2>اختر الفئة</h2><div class="cat-grid" id="catGrid"></div></div>
+        <div id="screen-quiz" class="screen">
+            <div id="qInfo" style="font-weight: 900; color: var(--primary);"></div>
+            <div class="q-text" id="qText"></div>
+            <div class="opt-grid" id="optGrid"></div>
+            <div id="judgeArea" class="judge-area">
+                <div id="answerStatus" style="font-size: 1.5rem; font-weight: 900; margin-bottom: 10px;"></div>
+                <div class="judge-btns">
+                    <button id="btnAwardT1" class="j-btn" style="background: var(--team1-color);" onclick="addPoint(1)"></button>
+                    <button id="btnAwardT2" class="j-btn" style="background: var(--team2-color);" onclick="addPoint(2)"></button>
+                </div>
+                <button class="btn" style="background:rgba(255,255,255,0.1); margin-top:15px;" onclick="addPoint(0)">تخطي</button>
+            </div>
+        </div>
+        <div id="screen-end-cat" class="screen"><h2>اكتملت الفئة!</h2><button class="btn" id="btnNextAction" onclick="showCats()">العودة للقائمة</button></div>
+        <div id="screen-credits" class="screen">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">🏆 فريق العمل</h2>
+            <div class="credits-list">
+                <div class="credit-card"><h4>برمجة وتطوير</h4><p>☈ | FALCON BATATA</p></div>
+                <div class="credit-card"><h4>اعداد الاسئلة</h4><p>☈ | FALCON BATATA</p><p>Rt_times1</p></div>
+            </div>
+            <button class="btn" onclick="location.reload()">العودة للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        // إعدادات المتسابقين والحالة العامة
+        let team1 = { name: "", score: 0 }, team2 = { name: "", score: 0 }, activeCat = "", qIdx = 0;
+
+        // قاعدة بيانات الأسئلة - مقسمة حسب الفئات
+        const QUESTIONS_CONFIG = {
+            "rah": { 
+                title: " راح", 
+                questions: [
+                    { q: "من الذي مسك قيادة قطاع راح بأمر من المحكمة؟", options: ["سعود فهد", "سايكو", "ماثيو ستانلي", "ذياب خلفان"], correct: 0 },
+                    { q: "من هو مسؤول الأفراد في قطاع راح؟", options: ["سايكو دام", "كريم غرباوي", "ماثيو", "ثابر"], correct: 0 },
+                    { q: "من العسكري الذي كان أندر كفر باسم جعفر الجن؟", options: ["كريم غرباوي", "سايكو دام", "ثابر", "كافح"], correct: 0 },
+                    { q: "ما هي أعلى رتبة وصلها كافح في فترة قطاع راح القانونية؟", options: ["رتبة نقيب", "رتبة رائد", "رتبة ملازم أول", "رتبة عقيد"], correct: 0 },
+                    { q: "من كان قائد قطاع راح عند غياب كافح لأول مرة؟", options: ["كريم غرباوي", "سايكو دام", "ماثيو", "ثابر"], correct: 0 },
+                    { q: "من الذي أنقذ كافح وسايكو من قبضة عقاب ونايف الحربي؟", options: ["ثابر المثابر", "ماثيو ستانلي", "شون كارتر", "كريم غرباوي"], correct: 0 },
+                    { q: "ما هو اسم الأندر كفر الخاص بكافح؟", options: ["سند", "نافع الجن", "مكايد", "صقر"], correct: 0 },
+                    { q: "من الذي حرر مصعب الحارثي من يدي عناب في الجزيرة؟", options: ["ماثيو ستانلي", "كافح المكافح", "سايكو دام", "ثابر"], correct: 0 },
+                    { q: "من الذي صنع الرؤوس النووية؟", options: ["البعبع", "عناب", "سول", "المجهول"], correct: 0 },
+                    { q: "من هو عدو كافح الأول في فترة راح؟", options: ["عناب", "عقاب", "فهد سعود", "ناصر ابو عراده"], correct: 0 }
+                ] 
+            },
+            "sao": { 
+                title: "اسئلة عامة", 
+                questions: [
+                    { q: "متى تم تأسيس سيرفر ريسبكت؟", options: ["2019-2020", "2017-2018", "2021-2022", "2023-2022"], correct: 0 },
+                    { q: "من قام بتفجير مدينه بوليتو في سيزون 2024 - 2025؟", options: ["شداد", "ماثيو", "كافح", "مصعب"], correct: 0 },
+                    { q: "اين خبئ مفرح برمحم ثروته؟", options: ["في قصره الذي يقع في الشمال", "في البنك المركزي", "في فندق المنشاوي", "داخل مزرعة الياكوزا"], correct: 0 },
+                    { q: "متى كان اول ظهور للمافيا الروسيه في ريسبكت؟", options: ["2024-2025", "2022-2023", "2020-2021", "2019-2020"], correct: 0 },
+                    { q: "اين وجد خاروش والده دربحه الدرابح؟", options: ["في مستشفى السجن المركزي", "في غواصة", "في مخبئ سري داخل قصر الحاكم", "في منزل سري في بوليتو"], correct: 0 },
+                    { q: "من اول من تم اعدامه من الرؤوس الكبار من الغرب؟", options: ["شملان", "ابو لبن", "عفريت", "كحيلان"], correct: 0 },
+                    { q: "الى اين هرب ابو لبن؟", options: ["الى روسيا 🇷🇺", "الى المكسيك 🇲🇽", "الى دبي 🇦🇪", "الى لندن 🇬🇧"], correct: 0 },
+                    { q: "من هو من عيال عبيد هو حاكم بوليتو؟", options: ["صقر عبيد", "عزام عبيد", "سيف عبيد", "سياف عبيد"], correct: 0 },
+                    { q: "بعد تقاعد كافح المكافح اين ذهب؟", options: ["ذهب للانظمام مع فرقه ماثيو", "اعتزل الحياة العامة تماماً", "فتح حلبة سباقات", "هاجر خارج البلاد"], correct: 0 },
+                    { q: "من الذي امسك بـMK؟", options: ["ماثيو ستانلي", " سايكو ", " كافح", "عقاب"], correct: 0 }
+                ] 
+            },
+            "darbha": { 
+                title: " دربحة", 
+                questions: [
+                    { q: "من هو اللواء الي كان معينه دربحة؟", options: ["ماثيو", "انور", "العقيد قائد", "وولف"], correct: 0 },
+                    { q: "من الذي عينه دربحة لتفجير ريسبكت عند موته؟", options: ["ماثيو", "وولف", "البتر", "عربيد"], correct: 0 },
+                    { q: "ما اسم الحزب الذي كان يقوده الحاكم دربحة؟", options: ["حزب ساو", "حزب فوبيا", "حزب سوبيا", "حزب المطاريد"], correct: 0 },
+                    { q: "من تسبب في تحرير دربحة من سجن؟", options: ["صخب بن صخر فخر", "خاروش", "عناب", "مطرود"], correct: 0 },
+                    { q: "كم تقدر ثروة الحاكم دربحة؟", options: ["2 مليار", "20 مليون", "200 مليون", "20 مليار"], correct: 0 },
+                    { q: "ماهو سبب موت دربحة؟", options: ["تعاطيه ل حبة الشجاعة", "تم غدره من اقرب الأشخاص اليه", "انجلط بسبب الانقلابات الي كانت ضده", "اعدمه احد المعارضين له"], correct: 0 },
+                    { q: "ماهيا الكذبة الي عيشها دربحة لمواطنيه؟", options: ["لديه سلاح نووي", "انه سيرتقي بلبلاد", "لديه قوة عسكرية", "لديه مليارات سترتقي بل بلاد"], correct: 0 },
+                    { q: "من كان نائب الحاكم دربحة الاول؟", options: ["ماثيو", "وولف", "البتر", "عربيد"], correct: 0 },
+                    { q: "ماهو سلاح دربحة المفضل؟", options: ["ار بي جي", "اي كي", "ام فور", "خلاط"], correct: 0 },
+                    { q: "من هو قائد شرطة في فترة حكم دربحة؟", options: ["فواز الجنازة", "عقاب", "انور", "ماثيو"], correct: 0 }
+                ] 
+            },
+            "kabeer": { 
+                title: " الكبير", 
+                questions: [
+                    { q: "من هو نائب الكبير؟", options: ["جراح", "كحيلان", "شملان", "عفريت"], correct: 0 },
+                    { q: "ماهو سبب الذي جعل فرعون يغدر في الكبير؟", options: ["اكتشافه بأن الكبير قام بسرقة ورثه", "عدم اهتمام الكبير به", "طمع في ثروة الكبير", "طمع في منصب كبير الغرب"], correct: 0 },
+                    { q: "من الذي كان يحمل لقب وزير الغرب؟", options: ["جراح", "عفريت", "شملان", "كحيلان"], correct: 0 },
+                    { q: "من ساعد الكبير على اخذ مال اليتيم؟", options: ["سايكو", "ماثيو", "عقاب", "ستيف"], correct: 0 },
+                    { q: "من الذي ساعد فرعون على اكتشاف حقيقة ورثه؟", options: ["الزعيم", "عراب", "دولار", "البطريق"], correct: 0 },
+                    { q: "من الذي كان يلقب بحامي المصانع السبع؟", options: ["عفريت", "شملان", "ابو طبر", "كحيلان"], correct: 0 },
+                    { q: "من هو الذي سلمه الكبير مسؤلية قائد شرطة بوليتو؟", options: ["عفريت", "كحيلان", "فرعون", "شملان"], correct: 0 },
+                    { q: "ماهي العائلة التي تلقب بـ بائعين العرق؟", options: ["عائلة الكسار", "عائلة الكرنكاوي", "عائلة الكايد", "عائلة كسره"], correct: 0 },
+                    { q: "من هو اول الخائن الذي اكتسبه فرعون لصفه؟", options: ["طبنجة", "فتيلة", "ابو طبر", "نوماس"], correct: 0 },
+                    { q: "ماهي اول مشاريع الكبير القانونية؟", options: ["محطة البركة", "الفندق", "بقالة", "مكتب تأجير"], correct: 0 }
+                ] 
+            },
+            "trad": { 
+                title: "طراد", 
+                questions: [
+                    { q: "كم عدد الضباط الذي قام طراد بخطفهم؟", options: ["7", "6", "8", "5"], correct: 0 },
+                    { q: "من الذي ساعد طراد على خطف الضباط؟", options: ["فيصل الوليد", "سعود فهد", "ذياب خلفان", "فابيو كارتر"], correct: 0 },
+                    { q: "ماهو سبب الذي جعل طراد يخطف الضباط؟", options: ["خطف صديقه احمد المخلوط", "استبزاز الشرطة له", "اعدام ماثيو احد افراده", "اكتشاف مقره السري"], correct: 0 },
+                    { q: "من يكون طراد ؟؟", options: ["فرد من افراد المجهول", "مجرم مرسول من دولة ثانية", "مجرد واجهة لمنظمة اجرامية", "نائب قائد منضمة اجرامية مجهولة"], correct: 0 },
+                    { q: "اين يقع مقر طراد السري?", options: ["في قرية فوق جبل بوليتو", "تحت البحر", "في ساندي", "في جنوب لوس"], correct: 0 },
+                    { q: "لماذا قام عناب بمحاربته؟", options: ["بسبب محاولة طراد لفرض السيطرة التامة على عناب", "اختلاف الاهداف", "محاولة طراد اخذ عصابات عناب", "طمع طراد في منصب عناب"], correct: 0 },
+                    { q: "ماهي العصابة التي انضمة الى طراد؟", options: ["الكربس", "البلودز", "البلس", "الجمايكا"], correct: 0 },
+                    { q: "من كان يساند طراد؟", options: ["الجوكر", "شداد", "مصعب الحرثي", "عناب"], correct: 0 },
+                    { q: "من الذي قام بإلقاء القبض على طراد؟", options: ["ماثيو", "سايكو", "عقاب", "ثابر"], correct: 0 },
+                    { q: "ماهو سبب الذي جعل طراد يصبح ضعيف؟", options: ["الجميع اصبح ضده", "افراده اصبحو ضده", "غدر عصابة الكربس به", "عتاد الشرطة اقوى"], correct: 0 }
+                ] 
+            }
+        };
+
+        // وظائف التنقل بين الشاشات
+        function showRules() {
+            team1.name = document.getElementById('t1Input').value || "فريق 1";
+            team2.name = document.getElementById('t2Input').value || "فريق 2";
+            changeScreen('screen-rules');
+        }
+
+        function startGame() {
+            document.getElementById('t1NameDisp').innerText = team1.name;
+            document.getElementById('t2NameDisp').innerText = team2.name;
+            document.getElementById('btnAwardT1').innerText = `نقطة لـ ${team1.name}`;
+            document.getElementById('btnAwardT2').innerText = `نقطة لـ ${team2.name}`;
+            document.getElementById('gameHeader').style.display = 'grid';
+            showCats();
+        }
+
+        function showCats() {
+            document.getElementById('pBarCont').style.display = 'none';
+            const grid = document.getElementById('catGrid');
+            grid.innerHTML = "";
+            let allDone = true;
+
+            for(let key in QUESTIONS_CONFIG) {
+                if(!QUESTIONS_CONFIG[key].completed) allDone = false;
+                let div = document.createElement('div');
+                div.className = "cat-item" + (QUESTIONS_CONFIG[key].completed ? " done" : "");
+                div.innerHTML = `<div style="font-size:1.2rem">${QUESTIONS_CONFIG[key].title}</div><small>${QUESTIONS_CONFIG[key].questions.length} أسئلة</small>`;
+                if(!QUESTIONS_CONFIG[key].completed) div.onclick = () => startQuiz(key);
+                grid.appendChild(div);
+            }
+
+            if(allDone) {
+                changeScreen('screen-credits');
+            } else {
+                changeScreen('screen-cats');
+            }
+        }
+
+        function startQuiz(key) {
+            activeCat = key;
+            qIdx = 0;
+            document.getElementById('pBarCont').style.display = 'block';
+            changeScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = QUESTIONS_CONFIG[activeCat].questions[qIdx];
+            document.getElementById('progressBar').style.width = ((qIdx + 1) / QUESTIONS_CONFIG[activeCat].questions.length) * 100 + "%";
+            document.getElementById('judgeArea').style.display = 'none';
+            document.getElementById('qInfo').innerText = `${QUESTIONS_CONFIG[activeCat].title} | سؤال ${qIdx + 1}`;
+            document.getElementById('qText').innerText = qData.q;
+            
+            const grid = document.getElementById('optGrid');
+            grid.innerHTML = "";
+            let opts = qData.options.map((t, i) => ({ t, i }));
+            opts.sort(() => Math.random() - 0.5);
+            
+            opts.forEach(obj => {
+                let btn = document.createElement('button');
+                btn.className = "opt-btn";
+                btn.innerText = obj.t;
+                btn.onclick = () => {
+                    document.querySelectorAll('.opt-btn').forEach(b => {
+                        b.style.pointerEvents = 'none';
+                        if(b.innerText === qData.options[0]) b.classList.add('correct-visual');
+                        else if(b === btn && obj.i !== 0) b.classList.add('wrong-visual');
+                        else b.style.opacity = "0.3";
+                    });
+                    document.getElementById('answerStatus').innerText = obj.i === 0 ? "✅ صحيح" : "❌ خطأ";
+                    document.getElementById('judgeArea').style.display = 'block';
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function addPoint(n) {
+            if(n === 1) { team1.score += 10; document.getElementById('t1Score').innerText = team1.score; }
+            if(n === 2) { team2.score += 10; document.getElementById('t2Score').innerText = team2.score; }
+            qIdx++;
+            if(qIdx < QUESTIONS_CONFIG[activeCat].questions.length) {
+                loadQuestion();
+            } else {
+                QUESTIONS_CONFIG[activeCat].completed = true;
+                showCats();
+            }
+        }
+
+        function changeScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    </script>
+</body>
+</html>
